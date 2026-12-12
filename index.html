@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AUTS – Flashcards k zápočtům</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#17233b;--muted:#66738a;--blue:#3659a8;--purple:#7352a3;--line:#dce3ef;--good:#16794b;--bad:#b43d48;--soft:#eaf0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(120deg,#172d55,#4967ad);color:white;padding:28px 20px}header .wrap,main{max-width:1100px;margin:auto}h1{margin:0 0 6px;font-size:clamp(25px,4vw,36px)}header p{margin:0;color:#e3eaff}.wrap{max-width:1100px;margin:auto}main{padding:22px 18px 60px}.notice{background:#fff8df;border:1px solid #f0dda0;padding:12px 15px;border-radius:12px;margin-bottom:18px;color:#604c12}.tabs,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab,.mode,.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}.mode.active{background:var(--soft);border-color:#9bb2ec;color:#1f438e}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #25365b0b}.stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}.pill{display:inline-block;background:#edf1fa;border-radius:999px;padding:3px 9px;font-size:12px;color:#415273;margin-right:5px}.flash{min-height:310px;perspective:1200px;cursor:pointer;outline:none}.flash-inner{position:relative;min-height:310px;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1)}.flash.flipped .flash-inner{transform:rotateY(180deg)}.flash-face{position:absolute;inset:0;min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#fff,#f8faff);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 24px #25365b10}.flash-front .question{font-size:clamp(25px,4vw,36px);font-weight:800;margin:10px 0}.flash-back{transform:rotateY(180deg);align-items:flex-start;text-align:left;background:linear-gradient(145deg,#f8faff,#eef3ff)}.flash-back .answer{display:block;border:0;padding:0;white-space:pre-wrap;font-size:clamp(17px,2.4vw,22px);line-height:1.55}.flash-back .side-label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:14px}.flash:focus-visible .flash-face{outline:3px solid #8da9ed;outline-offset:3px}.hint{color:var(--muted);font-size:13px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn:disabled{opacity:.45;cursor:not-allowed}select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink)}input[type=text]{width:100%;max-width:500px}textarea{width:100%;min-height:75px}.qtitle{font-weight:750;font-size:18px;margin-bottom:10px}.option{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;border:1px solid var(--line);border-radius:9px;background:white;cursor:pointer}.option.correct{border-color:var(--good);background:#e8f7ef}.option.wrong{border-color:var(--bad);background:#fff0f1}.feedback{margin:10px 0;font-weight:650}.code{background:#111c31;color:#e6efff;border-radius:10px;padding:14px;overflow:auto;font:14px/1.55 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}.progress{height:8px;background:#e6ebf4;border-radius:20px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:#5577c5;width:0}.tagline{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><div class="wrap"><h1>AUTS – trénink na zápočty</h1><p>Flashcards, otázky s jednou správnou odpovědí, doplňování kódu a hledání chyb.</p></div></header>
+<main>
+<div class="notice"><b>Rozsah podle e-mailu vyučující:</b> 1. zápočet – cvičení 01–04, zejména promptovací techniky a Python. 2. zápočet – cvičení 05–08, cloudové a lokální LLM a jejich použití v aplikacích. <b>Vektorové databáze nejsou součástí 2. testu.</b> Otázky jsou vytvořené k procvičování podle dodaných materiálů; nejsou to skutečné otázky testu.</div>
+<div class="tabs"><button class="tab active" data-exam="1">1. zápočet · cvičení 01–04</button><button class="tab" data-exam="2">2. zápočet · cvičení 05–08</button></div>
+<div class="stats"><span id="count">0 kartiček</span><span id="known">Zapamatováno: 0</span><span id="progressText">Postup: 0 %</span></div><div class="progress"><div id="progressBar"></div></div>
+<div class="toolbar"><button class="mode active" data-mode="cards">Flashcards</button><button class="mode" data-mode="quiz">Výběr odpovědi</button><button class="mode" data-mode="fill">Doplň kód / pojem</button><button class="mode" data-mode="debug">Najdi chybu</button><button class="mode" data-mode="open">Otevřené otázky</button></div>
+<div class="toolbar"><select id="category"><option value="all">Všechna témata</option></select><button class="btn" id="shuffle">Zamíchat</button><button class="btn" id="reset">Vynulovat postup</button></div>
+<section id="cards" class="panel"><div class="hint" id="cardMeta"></div><div class="flash" id="flash" role="button" tabindex="0" aria-label="Kartička. Kliknutím otočíte na odpověď."><div class="flash-inner"><div class="flash-face flash-front"><div class="hint">POJEM</div><div class="question" id="front">Zero-shot prompting</div><div class="hint">Klikni pro otočení ↻</div></div><div class="flash-face flash-back"><div class="side-label">VYSVĚTLENÍ</div><div class="answer" id="back">Přímé zadání bez ukázkového příkladu. Příklad: „Explain what Artificial Intelligence is.“</div><div class="hint" style="margin-top:22px">Klikni pro návrat na pojem ↻</div></div></div></div><div class="controls"><button class="btn" id="prev">← Předchozí</button><button class="btn primary" id="reveal">Otočit kartičku</button><button class="btn" id="next">Další →</button><button class="btn" id="remember">✓ Umím</button></div></section>
+<section id="quiz" class="panel hidden"><div class="hint" id="quizMeta"></div><div class="qtitle" id="quizQ"></div><div id="quizOptions"></div><div class="feedback" id="quizFeedback"></div><button class="btn primary" id="quizNext">Další otázka</button></section>
+<section id="fill" class="panel hidden"><div class="hint" id="fillMeta"></div><div class="qtitle" id="fillQ"></div><div id="fillCode" class="code"></div><p><input id="fillInput" type="text" placeholder="Doplň chybějící část…" autocomplete="off"></p><button class="btn primary" id="fillCheck">Zkontrolovat</button><button class="btn" id="fillNext">Další úloha</button><div class="feedback" id="fillFeedback"></div></section>
+<section id="debug" class="panel hidden"><div class="hint" id="debugMeta"></div><div class="qtitle" id="debugQ"></div><div id="debugCode" class="code"></div><p><input id="debugInput" type="text" placeholder="Jaká je chyba a jak ji opravit?" autocomplete="off"></p><button class="btn primary" id="debugCheck">Zkontrolovat</button><button class="btn" id="debugNext">Další úloha</button><div class="feedback" id="debugFeedback"></div></section>
+<section id="open" class="panel hidden"><div class="hint" id="openMeta"></div><div class="qtitle" id="openQ"></div><textarea id="openInput" placeholder="Napiš odpověď vlastními slovy…"></textarea><div class="controls"><button class="btn primary" id="openShow">Zobrazit vzorovou odpověď</button><button class="btn" id="openNext">Další otázka</button></div><div class="answer" id="openAnswer"></div></section>
+<footer>Studijní pomůcka vytvořená podle dodaných materiálů AUTS a pokynů k zápočtům. Funguje offline v prohlížeči.</footer>
+</main>
+<script>
+const data={
+1:{cards:[
+['Promptování','Zero-shot prompting','Přímé zadání bez ukázkového příkladu. Příklad: „Explain what Artificial Intelligence is.“'],
+['Promptování','Persona / role prompting','Modelu přidělíme roli. Příklad: „You are an AI professor. Explain what Artificial Intelligence is.“'],
+['Promptování','Audience framing','Určíme cílovou skupinu, pro kterou má být odpověď přizpůsobena. Příklad: vysvětli AI studentům, kteří začínají programovat.'],
+['Promptování','Omezení a formát výstupu','Určíme např. délku, jazyk a strukturu: „Keep under 100 words. Use simple Czech. Provide definition, example and benefit.“'],
+['Promptování','System instructions','Obecnější a trvalejší pokyny pro roli, úkol, styl a formát. Konkrétní dotaz se pak zadává jako user prompt.'],
+['Promptování','Structured output (JSON)','Požadujeme výstup v předem definované strojově zpracovatelné struktuře, např. JSON.'],
+['Promptování','One-shot prompting','V promptu uvedeme jeden vzorový příklad a požádáme model, aby odpověděl podobným stylem.'],
+['Promptování','Few-shot prompting','V promptu uvedeme více vzorových příkladů, podle kterých má model vytvořit další výstup.'],
+['Pokročilé promptování','Chain-of-Thought (CoT)','Požádáme o řešení krok za krokem. Příklad: „Think through it step by step.“'],
+['Pokročilé promptování','Self-Consistency','Necháme model vyřešit stejný problém několikrát nezávisle a vybereme nejčastější odpověď.'],
+['Pokročilé promptování','Generated Knowledge','Nejprve model vytvoří relevantní fakta a potom je použije k zodpovězení hlavní otázky.'],
+['Pokročilé promptování','Step-Back prompting','Nejprve se ptáme na obecnější princip a potom ho aplikujeme na konkrétní problém.'],
+['Pokročilé promptování','Tree of Thoughts (ToT)','Model vytvoří více variant/ větví, vyhodnotí je, rozvíjí nejslibnější a vybere nejlepší výsledek.'],
+['Pokročilé promptování','Prompt chaining','Výstup jednoho promptu se použije jako vstup dalšího promptu. Např. shrnutí e-mailu → návrh řešení → odpověď zákazníkovi.'],
+['Google AI Studio','Function Calling','Model rozpozná, zda má zavolat definovanou funkci a s jakými argumenty. V GAIS se funkce navrhuje a testuje; samotné spuštění řeší aplikace.'],
+['Google AI Studio','Code execution','Nástroj umožňující modelu spustit kód pro výpočty/úlohy.'],
+['Google AI Studio','URL context','Model pracuje s obsahem zadané webové adresy.'],
+['Google AI Studio','Grounding with Google Search','Propojí model s Google vyhledáváním, aby mohl využít informace z webu.'],
+['Google AI Studio','Grounding with Google Maps','Propojí model s daty Google Maps, např. při hledání míst.'],
+['Google AI Studio','Vibe coding','Tvorba aplikace nebo programového kódu pomocí zadávání požadavků jazykovému modelu.'],
+['Python – základy','print()','Vypíše hodnotu do konzole. Příklad: print("Ahoj")'],
+['Python – základy','input()','Načte vstup od uživatele; vrací řetězec. Příklad: jmeno = input("Jméno: ")'],
+['Python – základy','type()','Zjistí datový typ hodnoty. Příklad: type(True) → bool.'],
+['Python – základy','int(), float(), str()','Převody typů: int("100") → 100; float("2.5") → 2.5; str(10) → "10".'],
+['Python – základy','Komentáře','Jednořádkový komentář začíná #. Komentáře se nevykonávají. Víceřádkový text lze zapsat do trojitých uvozovek.'],
+['Python – základy','Operátory // a %','// je celočíselné dělení; % vrací zbytek. Např. 14 // 4 → 3 a 14 % 4 → 2.'],
+['Python – základy','range(start, stop, step)','Vytváří posloupnost čísel; stop se nezahrnuje. range(1,6,2) → 1, 3, 5.'],
+['Python – základy','if / elif / else','Podmíněné větvení. Důležité je správné odsazení bloku.'],
+['Python – základy','while','Opakuje blok, dokud je podmínka pravdivá. Pozor na nekonečný cyklus.'],
+['Python – řetězce','lower() a upper()','Převedou text na malá / velká písmena. Bez argumentů: text.lower(), text.upper().'],
+['Python – řetězce','strip(chars)','Odstraní bílé znaky nebo zadané znaky ze začátku a konce řetězce. Neodstraňuje je uvnitř textu.'],
+['Python – řetězce','replace(old, new, count)','Nahradí část řetězce. old a new jsou povinné, count je nepovinný počet náhrad.'],
+['Python – řetězce','find(value)','Vrátí index prvního výskytu, nebo -1, pokud text nenajde.'],
+['Python – řetězce','len(text)','Vestavěná funkce vracející počet znaků řetězce.'],
+['Python – řetězce','Slicing [start:end]','Vyjme část řetězce. Start se zahrnuje, end se nezahrnuje. Např. txt[8:12] vybere indexy 8, 9, 10, 11.'],
+['Python – řetězce','Index -1','Označuje poslední znak řetězce. txt[-1] získá poslední znak.'],
+['Python – řetězce','in','Ověří, zda se podřetězec nachází v řetězci. Výsledkem je True/False.'],
+['Python – seznamy','append(x)','Přidá jednu položku na konec seznamu.'],
+['Python – seznamy','insert(index, x)','Vloží položku na určenou pozici seznamu.'],
+['Python – seznamy','pop()','Bez argumentu odstraní poslední položku; s indexem odstraní položku na daném indexu.'],
+['Python – seznamy','remove(x)','Odstraní první výskyt zadané hodnoty.'],
+['Python – seznamy','del seznam[index]','Příkaz del odstraní položku podle indexu.'],
+['Python – seznamy','count(x)','Spočítá výskyty hodnoty v seznamu.'],
+['Python – seznamy','for položka in seznam','Prochází seznam přímo přes jednotlivé hodnoty.'],
+['Python – seznamy','for i in range(len(seznam))','Prochází indexy seznamu; položku získáme seznam[i].'],
+['Python – seznamy','seznam1 + seznam2','Spojí dva seznamy do nového seznamu.'],
+['Python – slovníky','dict[key] a get(key)','Získají hodnotu podle klíče. get() lze použít s výchozí hodnotou.'],
+['Python – slovníky','keys(), values(), items()','Vrátí všechny klíče, všechny hodnoty, nebo dvojice klíč–hodnota.'],
+['Python – slovníky','update(dict)','Přidá nové dvojice nebo přepíše hodnoty existujících klíčů.'],
+['Python – slovníky','del slovnik[key]','Odstraní položku podle klíče. Pokud klíč neexistuje, vznikne chyba KeyError.'],
+['Python – slovníky','Duplicitní klíče','Slovník nemůže obsahovat dva stejné klíče. Platí poslední přiřazená hodnota. Hodnoty se opakovat mohou.']
+,['Python – kód z prezentace','Proměnná a přiřazení','Příklad z cvičení: a = 10\na = a + 5\nprint(a)  # 15\n\nProměnná a uchovává hodnotu; přiřazením ji můžeme změnit.']
+,['Python – kód z prezentace','Vstup od uživatele','jmeno = input("Zadej jméno: ")\nprint("Ahoj", jmeno)\n\ninput() načte text od uživatele a uloží ho do proměnné jmeno.']
+,['Python – kód z prezentace','Převod datového typu','vek = int(input("Zadej věk: "))\n\nint() převede vstupní řetězec na celé číslo. input() samo vrací str.']
+,['Python – kód z prezentace','Porovnání a logické AND','vek >= 18 and body > 50\n\nVýraz je True pouze tehdy, když platí obě podmínky.']
+,['Python – kód z prezentace','Podmínka if / else','if skore >= 60:\n    print("Prošel")\nelse:\n    print("Neprošel")\n\nDvojtečka uvádí blok a odsazení určuje jeho rozsah.']
+,['Python – kód z prezentace','Větvení if / elif / else','if x > 0:\n    print("kladné")\nelif x < 0:\n    print("záporné")\nelse:\n    print("nula")\n\nelif testuje další podmínku, pokud předchozí neplatily.']
+,['Python – kód z prezentace','Cyklus for a range','for i in range(3, 7):\n    print(i)\n\nVypíše 3, 4, 5, 6. Hodnota 7 se nezahrnuje.']
+,['Python – kód z prezentace','Cyklus while','rok = 0\nvklad = 10000\nwhile vklad < 20000:\n    vklad = vklad * 1.05\n    rok += 1\nprint(rok)\n\nCyklus běží, dokud je podmínka pravdivá.']
+,['Python – kód z prezentace','Řetězec txt a slicing','txt = "Kalamitní situace"\nprint(txt[3:6])\n\nSlicing [start:end] vrací část řetězce; end se nezahrnuje. V ukázce se používají indexy 3, 4, 5.']
+,['Python – proměnné z cvičení 04','txt a kracenyTxt','txt = "Předmět AUTS je zaměřen na AI."\nkracenyTxt = txt[:12]\n\nV prezentaci se txt používá pro řetězec a kracenyTxt pro jeho zkrácenou verzi.']
+,['Python – proměnné z cvičení 04','predmety','predmety = ["AUTS", "Python", "Databáze"]\nprint(predmety)\n\nSeznam predmety uchovává více hodnot v jednom objektu.']
+,['Python – proměnné z cvičení 04','jmeno, prijmeni a zajem','jmeno = "Anna"\nprijmeni = "Nová"\nzajem = "AI"\n\nNázvy proměnných z příkladů pro práci s textem a údaji.']
+,['Python – proměnné z cvičení 04','nakupObycejny, nakupZdravy, nakupKompletni','nakupObycejny = ["chléb", "mléko"]\nnakupZdravy = ["jablko", "čočka"]\nnakupKompletni = nakupObycejny + nakupZdravy\n\nProměnné představují nákupní seznamy; operátor + spojí seznamy.']
+,['Python – proměnné z cvičení 04','preklady, hledaneSlovo, nalezenyKlic','preklady = {"cat": "kočka", "dog": "pes"}\nhledaneSlovo = "cat"\nnalezenyKlic = hledaneSlovo in preklady\n\nSlovník preklady uchovává dvojice klíč–hodnota. Operátor in ověří přítomnost klíče.']
+,['Python – kód z prezentace','Metody řetězců','txt = txt.lower()\ntxt = txt.upper()\ntxt = txt.strip()\ntxt = txt.replace("AI", "umělá inteligence")\n\nMetody pracují s textem; výsledek je vhodné znovu přiřadit do proměnné.']
+,['Python – kód z prezentace','Práce se seznamem','predmety.append("AUTS")\npredmety.insert(1, "Python")\npredmety.remove("AUTS")\n\nappend přidá na konec, insert vloží na index a remove odstraní hodnotu.']
+,['Python – kód z prezentace','Práce se slovníkem','student = {"jmeno": "Anna", "obor": "AI"}\nprint(student.keys())\nprint(student.values())\nprint(student.items())\n\nkeys() = klíče, values() = hodnoty, items() = dvojice.']
+
+],quiz:[
+['Prompt obsahuje tři ukázkové příklady a pak žádá vytvořit čtvrtý ve stejném stylu. Jaká technika?',['Zero-shot','One-shot','Few-shot','Step-Back'],2,'Více příkladů = Few-shot.'],
+['Prompt říká „You are an AI professor“. Co používá?',['Audience framing','Persona prompting','Self-Consistency','Prompt chaining'],1,'Přiděluje modelu roli/personu.'],
+['Nejprve vytvoř 4 fakta a následně na jejich základě odpověz.',['Step-Back','Generated Knowledge','Tree of Thoughts','One-shot'],1,'Nejdřív se generují znalosti/fakta.'],
+['Stejný problém vyřeš 5× nezávisle a vyber nejčastější výsledek.',['CoT','Self-Consistency','Few-shot','Prompt chaining'],1,'To je Self-Consistency.'],
+['Nejprve vysvětli obecné principy, potom je aplikuj na případ Jany.',['Step-Back','Generated Knowledge','Zero-shot','ToT'],0,'Obecný princip před konkrétní aplikací = Step-Back.'],
+['Model vytvoří více variant, vyhodnotí je a rozvíjí nejlepší.',['Prompt chaining','CoT','Tree of Thoughts','One-shot'],2,'Větvení variant a výběr nejlepší = ToT.'],
+['Výstup promptu 1 se předá promptu 2.',['Prompt chaining','Self-Consistency','Audience framing','Zero-shot'],0,'Řetězení promptů.'],
+['Co vrátí 14 // 4?',['3.5','3','2','4'],1,'Celočíselné dělení.'],
+['Co vrátí 14 % 4?',['3','3.5','2','0'],2,'Zbytek po dělení.'],
+['Jaké hodnoty vytvoří range(2,6)?',['2,3,4,5,6','2,3,4,5','1,2,3,4,5','3,4,5,6'],1,'Koncová hodnota 6 se nezahrnuje.'],
+['Co udělá seznam.append("x")?',['Vloží na začátek','Přidá na konec','Odstraní x','Vrátí index x'],1,'append přidává na konec.'],
+['Co udělá slovnik.items()?',['Vrátí jen klíče','Vrátí jen hodnoty','Vrátí dvojice klíč–hodnota','Vymaže slovník'],2,'items() vrací dvojice.'],
+['Co znamená txt[8:13]?',['Indexy 8 až 13 včetně','Indexy 8 až 12','Prvních 13 znaků','Indexy 9 až 13'],1,'Koncový index se nezahrnuje.'],
+['Který příkaz odstraní první položku seznamu?',['remove(0)','pop(0)','del seznam[0]','clear(0)'],2,'del podle indexu.'],
+['Co vrací find(), když text nenajde?',['0','None','False','-1'],3,'find vrací -1.']
+],fill:[
+['Doplň funkci pro výpis: ____ ("Ahoj")','print','print("Ahoj") vypíše text.'],
+['Doplň konec range tak, aby vznikla čísla 1, 3, 5: range(1, 6, __)','2','Krok je 2.'],
+['Převeď text na velká písmena: text.____()','upper','Metoda upper() převádí na velká písmena.'],
+['Přidej „mléko“ na konec seznamu: nakup.____("mléko")','append','append() přidává na konec.'],
+['Odstraň položku podle hodnoty: nakup.____("niva")','remove','remove() odstraňuje podle hodnoty.'],
+['Vypiš všechny klíče slovníku: preklady.____()','keys','keys() vrací klíče.'],
+['Získej hodnotu klíče cat: preklady[____]','"cat"','Klíč se zadá do hranatých závorek jako řetězec.'],
+['Doplň podmínku pro kontrolu přítomnosti: if "Python" ____ kurzy:','in','Operátor in ověřuje přítomnost.'],
+['Doplň cyklus přes hodnoty: for polozka ____ nakup:','in','for položka in seznam.']
+],debug:[
+['Proč je kód chybný?','vek = 20\nprint("Věk: " + vek)','TypeError: nelze přímo spojit řetězec a celé číslo. Oprava: print("Věk: " + str(vek)) nebo print("Věk:", vek).'],
+['Najdi chybu v podmínce:','if vek > 18\n    print("Dospělý")','Chybí dvojtečka za podmínkou: if vek > 18:'],
+['Najdi chybu v odsazení:','for i in range(3):\nprint(i)','Tělo cyklu musí být odsazeno. Oprava: další řádek posunout doprava.'],
+['Co je špatně?','slova = ["pes", "kočka"]\nprint(slova[2])','IndexError: seznam má indexy 0 a 1. Poslední položka je slova[-1] nebo slova[1].'],
+['Co je špatně?','preklady = {"cat": "kočka"}\nprint(preklady["dog"])','KeyError: klíč dog ve slovníku není. Ověřit if "dog" in preklady nebo použít preklady.get("dog").']
+],open:[
+['Rozpoznej a vysvětli rozdíl mezi One-shot a Few-shot prompting.','One-shot obsahuje jeden ukázkový příklad; Few-shot obsahuje více ukázkových příkladů.'],
+['Vysvětli rozdíl mezi Generated Knowledge a Step-Back.','Generated Knowledge: nejprve vytvoří fakta a potom z nich odpovídá. Step-Back: nejprve řeší obecnější otázku/princip a pak ho aplikuje na konkrétní případ.'],
+['Navrhni prompt využívající Self-Consistency.','Např.: „Vyřeš následující úlohu pětkrát nezávisle, pokaždé jiným postupem. U každého pokusu uveď výsledek a nakonec vyber nejčastější odpověď.“'],
+['Navrhni jednoduchý Prompt chaining pro zákaznický e-mail.','1. Shrň problém, očekávání a tón e-mailu. 2. Navrhni dvě možná řešení. 3. Napiš zdvořilou odpověď na základě shrnutí a řešení.'],
+['Co jsou System instructions a co obsahuje user prompt?','System instructions určují obecnou roli, pravidla a styl modelu. User prompt obsahuje konkrétní požadavek/otázku.'],
+['Jak bys opravil/a prompt „Generate a professional response to the client“?','Je nejasný: chybí kontext, účel, tón, informace o klientovi a požadovaná délka/formát. Doplnit konkrétní situaci a požadovaný výstup.']
+] },
+2:{cards:[
+['Cvičení 05 · API','Gemini API','Rozhraní, přes které vlastní software komunikuje s Gemini modely.'],
+['Cvičení 05 · API','Google GenAI SDK','Python knihovna pro práci s Gemini API.'],
+['Cvičení 05 · API','API klíč','Jedinečný řetězec opravňující k využívání API. Musí zůstat tajný a nemá být přímo ve zdrojovém kódu.'],
+['Cvičení 05 · API','.env','Lokální textový soubor pro ukládání proměnných, např. API klíče.'],
+['Cvičení 05 · API','load_dotenv()','Načte proměnné ze souboru .env do prostředí.'],
+['Cvičení 05 · API','os.getenv("GEMINI_API_KEY")','Načte hodnotu proměnné prostředí s názvem GEMINI_API_KEY.'],
+['Cvičení 05 · API','genai.Client(api_key=...)','Vytvoří klienta pro komunikaci s Gemini API.'],
+['Cvičení 05 · API','generate_content()','Odešle prompt modelu a získá odpověď.'],
+['Cvičení 05 · API','client.models.list()','Vypíše dostupné modely.'],
+['Cvičení 05 · API','supported_actions','Informace k tomu, jaké akce/modelové funkce model podporuje; v materiálu ověření podpory generateContent.'],
+['Cvičení 05 · API','thinking_config','Konfigurace úrovně uvažování modelu.'],
+['Cvičení 05 · API','temperature','Ovlivňuje náhodnost výběru tokenů. Vyšší hodnota znamená větší náhodnost/kreativitu.'],
+['Cvičení 05 · API','Token','Jednotka, na kterou model rozděluje vstupní a výstupní text. Není to vždy celé slovo.'],
+['Cvičení 05 · API','count_tokens()','Spočítá vstupní tokeny před odesláním požadavku.'],
+['Cvičení 05 · API','usage_metadata','Obsahuje statistiky využití tokenů po odpovědi.'],
+['Cvičení 05 · API','prompt_token_count','Počet tokenů na vstupu.'],
+['Cvičení 05 · API','candidates_token_count','Počet tokenů vygenerovaných v odpovědi.'],
+['Cvičení 05 · API','thoughts_token_count','Počet tokenů použitých při uvažování.'],
+['Cvičení 05 · API','total_token_count','Celkový počet vstupních a výstupních tokenů.'],
+['Cvičení 06 · Streaming','Streaming','Model posílá odpověď postupně po částech (chunks), místo čekání na celý výsledek.'],
+['Cvičení 06 · Streaming','generate_content_stream()','Volání Gemini API se streamovanou odpovědí. Výsledek se prochází cyklem for.'],
+['Cvičení 06 · Chat','Multi-turn conversation','Vícekolová konverzace; model navazuje na předchozí zprávy v historii chatu.'],
+['Cvičení 06 · Chat','turn','Jedna výměna uživatel–model.'],
+['Cvičení 06 · Chat','client.chats.create()','Vytvoří objekt chatu, který udržuje historii konverzace.'],
+['Cvičení 06 · Chat','send_message()','Odešle zprávu v chatu.'],
+['Cvičení 06 · Chat','send_message_stream()','Odešle zprávu v chatu se streamovaným výstupem.'],
+['Cvičení 06 · Chat','get_history()','Získá historii konverzace.'],
+['Cvičení 06 · JSON','JSON','Formát pro výměnu dat. Objekt používá {} a dvojice klíč:hodnota; pole/seznam používá [].'],
+['Cvičení 06 · JSON','json.loads()','Převede JSON text na odpovídající Python objekt.'],
+['Cvičení 06 · JSON','JSON Schema','Popisuje požadovanou strukturu, datové typy a povinné vlastnosti výstupu.'],
+['Cvičení 06 · JSON','type','Určuje datový typ, např. object, array, string, integer.'],
+['Cvičení 06 · JSON','properties','Definuje vlastnosti objektu ve schématu.'],
+['Cvičení 06 · JSON','items','Definuje, jaké položky obsahuje pole (array).'],
+['Cvičení 06 · JSON','required','Seznam vlastností, které musí být ve výstupu obsaženy.'],
+['Cvičení 06 · JSON','response_mime_type','Nastavení formátu odpovědi; pro JSON se používá "application/json".'],
+['Cvičení 06 · JSON','response_schema','Předá modelu schéma, podle kterého má strukturovat odpověď.'],
+['Cvičení 07 · Lokální LLM','Cloudové LLM','Model obvykle provozuje poskytovatel; uživatel k němu přistupuje přes webové rozhraní nebo placené API. Data jsou zpracovávána mimo vlastní počítač.'],
+['Cvičení 07 · Lokální LLM','Lokální LLM','Model stažený a provozovaný na vlastním hardwaru. Data zůstávají v lokálním systému, ale výkon omezuje dostupný hardware.'],
+['Cvičení 07 · Modely','LLM','Large Language Model – velký jazykový model pracující s jazykem.'],
+['Cvičení 07 · Modely','VLM','Vision Language Model – model schopný pracovat s obrazovými vstupy.'],
+['Cvičení 07 · Modely','Embedding model','Převádí text na vektorovou reprezentaci. Vektorové databáze nejsou podle pokynů vyučující součástí testu.'],
+['Cvičení 07 · Modely','Base model','Model trénovaný především na pokračování/dokončování textu.'],
+['Cvičení 07 · Modely','Instruct model','Model upravený pro důslednější plnění instrukcí.'],
+['Cvičení 07 · Modely','Reasoning model','Usuzovací model, který před odpovědí provádí vícekrokové uvažování.'],
+['Cvičení 07 · Hardware','RAM a VRAM','RAM je systémová operační paměť; VRAM je paměť grafické karty.'],
+['Cvičení 07 · Hardware','Dedikovaná vs. integrovaná grafika','Dedikovaná karta je samostatná a má vlastní VRAM; integrovaná grafika je součástí procesoru/systému.'],
+['Cvičení 07 · Modely','GGUF','Formát souborů lokálních modelů používaný v LM Studiu.'],
+['Cvičení 07 · Modely','Kvantizace','Snížení přesnosti reprezentace vah modelu, které snižuje paměťové nároky; ovlivňuje nároky na hardware a vlastnosti modelu.'],
+['Cvičení 07 · Modely','Hugging Face','Zdroj/repozitář informací a souborů modelů.'],
+['Cvičení 07 · Kontext','Kontextové okno','Množství informací, které model zpracovává v rámci konverzace: prompt, instrukce, historie, dokumenty a případně tokeny uvažování.'],
+['Cvičení 07 · Kontext','Přetečení kontextu','Situace, kdy požadovaný obsah přesáhne kapacitu kontextového okna.'],
+['Cvičení 07 · Kontext','RAG','Rozšíření znalostí modelu pomocí externího zdroje/dat/dokumentu. Model může dostat celý dokument nebo relevantní úryvky.'],
+['Cvičení 07 · Kontext','Retrieval Limit','Určuje, kolik úryvků (chunků) se načte.'],
+['Cvičení 07 · Kontext','Retrieval Affinity Threshold','Minimální podobnost úryvku pro zařazení; vyšší hodnota znamená přísnější výběr.'],
+['Cvičení 07 · Aplikace','Vibe coding','Tvorba programového kódu pomocí zadávání požadavků jazykovému modelu.'],
+['Cvičení 08 · LM Studio','LM Studio lokální server','LM Studio může spustit lokální webový server, v materiálu na adrese http://127.0.0.1:1234.'],
+['Cvičení 08 · API','OpenAI-kompatibilní API','Rozhraní, které umožňuje vlastní aplikaci komunikovat s lokálním modelem podobným způsobem jako s OpenAI API.'],
+['Cvičení 08 · API','Endpoint','Konkrétní adresa/služba, na kterou program posílá požadavek.'],
+['Cvičení 08 · API','base_url','Základní adresa serveru; v materiálu http://127.0.0.1:1234/v1.'],
+['Cvičení 08 · API','/v1/chat/completions','Endpoint pro komunikaci s modelem v chatu – odeslání zpráv a získání odpovědi.'],
+['Cvičení 08 · API','/v1/models','Endpoint pro získání seznamu modelů dostupných v LM Studiu.'],
+['Cvičení 08 · API','/v1/embeddings','Endpoint pro převod textu na embedding vektor; vektorové databáze nejsou součástí testu dle pokynů vyučující.'],
+['Cvičení 08 · Role','system / user / assistant / developer','system = systémové instrukce; user = dotaz uživatele; assistant = odpověď modelu; developer = instrukce vývojáře aplikace.'],
+['Cvičení 08 · API','client.chat.completions.create()','Vytvoří požadavek na chat s lokálním modelem přes OpenAI-kompatibilní API.'],
+['Cvičení 08 · API','client.models.list()','Vypíše modely dostupné na serveru.'],
+['Cvičení 08 · API','response.choices[0].message.content','Přístup k samotnému textu odpovědi modelu.'],
+['Cvičení 08 · API','temperature=0.4','Příklad nastavení kreativity/náhodnosti generované odpovědi.']
+,['Cvičení 05 · kód','Importy a načtení .env','from google import genai\nimport os\nfrom dotenv import load_dotenv\n\nload_dotenv(override=True)\n\nImportují se knihovny a načtou se proměnné prostředí ze souboru .env.']
+,['Cvičení 05 · proměnné','client a GEMINI_API_KEY','client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))\n\nclient je objekt pro komunikaci s Gemini API. os.getenv načte hodnotu proměnné GEMINI_API_KEY.']
+,['Cvičení 05 · kód','prompt, response a response.text','prompt = "Vysvětli pojem LLM."\nresponse = client.models.generate_content(\n    model="gemini-3.1-flash-lite",\n    contents=prompt\n)\nprint(response.text)\n\nprompt obsahuje vstup, response odpověď API a response.text text odpovědi.']
+,['Cvičení 05 · kód','promptTokens a count_tokens','promptTokens = client.models.count_tokens(\n    model="gemini-3.1-flash-lite",\n    contents=prompt\n)\nprint(promptTokens)\n\nSpočítá vstupní tokeny před generováním odpovědi.']
+,['Cvičení 05 · proměnné','Tokenové statistiky','response.usage_metadata\n\nprompt_token_count = vstupní tokeny\ncandidates_token_count = tokeny odpovědi\nthoughts_token_count = tokeny uvažování\ntotal_token_count = celkem\n\nTyto údaje poskytuje usage_metadata.']
+,['Cvičení 06 · kód','Streaming a chunk','response = client.models.generate_content_stream(\n    model="gemini-3.1-flash-lite",\n    contents="Vysvětli pojem LLM."\n)\nfor chunk in response:\n    print(chunk.text, end="")\n\nOdpověď se vypisuje postupně po částech. chunk je aktuální část výstupu.']
+,['Cvičení 06 · proměnné','chat, response01, response02, history','chat = client.chats.create(model="gemini-3.1-flash-lite")\nresponse01 = chat.send_message("Jaké je hlavní město Francie?")\nresponse02 = chat.send_message("Kolik má obyvatel?")\nhistory = chat.get_history()\n\nchat uchovává konverzační kontext; history obsahuje historii.']
+,['Cvičení 06 · kód','JSON Schema – schema','schema = {\n    "type": "object",\n    "properties": {\n        "recept": {"type": "string"},\n        "ingredience": {"type": "array",\n            "items": {"type": "object"}}\n    },\n    "required": ["recept", "ingredience"]\n}\n\nschema popisuje strukturu JSON výstupu. required určuje povinné vlastnosti.']
+,['Cvičení 06 · parametry','response_mime_type a response_schema','config = {\n    "response_mime_type": "application/json",\n    "response_schema": schema\n}\n\nresponse_mime_type určuje formát odpovědi; response_schema předává požadovanou strukturu.']
+,['Cvičení 08 · kód','Import OpenAI a vytvoření klienta','from openai import OpenAI\n\nclient = OpenAI(\n    base_url="http://127.0.0.1:1234/v1",\n    api_key="auts_key"\n)\n\nbase_url musí v ukázce obsahovat i prefix /v1.']
+,['Cvičení 08 · proměnné','response a messages','response = client.chat.completions.create(\n    model="mistralai/mistral-7b-instruct-v0.3",\n    messages=[\n        {"role": "system", "content": "You are a teacher."},\n        {"role": "user", "content": "What is AI?"}\n    ],\n    temperature=0.4\n)\n\nmessages obsahuje zprávy s role a content. response uchovává výsledek požadavku.']
+,['Cvičení 08 · kód','Získání textu odpovědi','text = response.choices[0].message.content\nprint(text)\n\nK textu odpovědi se přistupuje přes choices[0].message.content.']
+,['Cvičení 08 · endpointy','Seznam modelů a embedding','client.models.list()\nclient.embeddings.create(input=text, model=embedModel)\n\nmodels.list() vypíše dostupné modely. embeddings.create() vytvoří embedding.']
+
+],quiz:[
+['K čemu slouží Gemini API?',['K ukládání souborů modelu','Ke komunikaci vlastního softwaru s Gemini modely','K instalaci Pythonu','K vytváření databází'],1,'Gemini API propojuje aplikaci s Gemini modelem.'],
+['Kam se podle materiálu ukládá API klíč pro lokální vývoj?',['Přímo do veřejného zdrojového kódu','.env','Do názvu modelu','Do JSON Schema'],1,'API klíč se ukládá odděleně, např. do .env.'],
+['Která funkce odešle prompt Gemini modelu a získá odpověď?',['get_history()','generate_content()','json.loads()','models.list()'],1,'generate_content().'],
+['Co ovlivňuje parametr temperature?',['Velikost RAM','Náhodnost/kreativitu výběru tokenů','Počet modelů','Historii chatu'],1,'Vyšší hodnota znamená větší náhodnost/kreativitu.'],
+['Kde najdeme statistiku využití tokenů po odpovědi?',['response.usage_metadata','response.text','client.chats.create()','.env'],0,'usage_metadata poskytuje statistiku tokenů.'],
+['Co dělá streaming?',['Vymaže historii','Zobrazí odpověď postupně po částech','Převede JSON na slovník','Stáhne lokální model'],1,'Odpověď přichází po částech/chuncích.'],
+['Co je turn?',['Celý projekt','Jedna výměna uživatel–model','Jeden token','Endpoint'],1,'Turn = jedna výměna uživatel–model.'],
+['Co vytvoří objekt chat, který udržuje historii?',['client.chats.create()','json.loads()','load_dotenv()','client.models.list()'],0,'Vytvoří chat objekt pro vícekolovou konverzaci.'],
+['K čemu slouží json.loads()?',['Načte .env','Převede JSON text na Python objekt','Vypíše modely','Spustí streaming'],1,'Převod JSON textu na Python objekt.'],
+['Který klíč JSON Schema označuje povinné vlastnosti?',['items','type','required','properties'],2,'required obsahuje povinné vlastnosti.'],
+['Jaký model vybrat pro analýzu obrázku?',['Base','VLM','Embedding','Instruct'],1,'VLM pracuje s obrazovými vstupy.'],
+['Jaký model je vhodný pro vícekrokové logické úlohy?',['Reasoning','Base','Embedding','VLM'],0,'Usuzovací/reasoning model.'],
+['Co je GGUF?',['API endpoint','Formát souborů lokálních modelů','Druh paměti','Promptovací technika'],1,'GGUF je formát souborů lokálních modelů používaný v LM Studiu.'],
+['Jaký je rozdíl mezi RAM a VRAM?',['RAM je grafická paměť, VRAM systémová','RAM systémová paměť, VRAM paměť grafické karty','Je to totéž','RAM ukládá API klíče'],1,'RAM = systémová, VRAM = grafická karta.'],
+['Co dělá RAG?',['Snižuje teplotu','Rozšiřuje znalosti modelu o externí data/dokumenty','Vypíše dostupné modely','Nahrazuje API klíč'],1,'RAG dodává modelu externí relevantní obsah.'],
+['Který endpoint slouží pro chat v LM Studiu?',['/v1/models','/v1/embeddings','/v1/chat/completions','/v1/temperature'],2,'Chat endpoint.'],
+['Který endpoint vypíše dostupné modely?',['/v1/models','/v1/chat/completions','/v1/messages','/v1/list'],0,'/v1/models.'],
+['Co je endpoint?',['Typ modelu','Konkrétní adresa/služba pro požadavek','Paměť grafické karty','Soubor s API klíčem'],1,'Endpoint je konkrétní adresa/služba.'],
+['Která role představuje odpověď modelu v chatu?',['system','user','assistant','developer'],2,'assistant = odpověď modelu.']
+],fill:[
+['Doplň načtení proměnných ze souboru .env: ____()','load_dotenv','load_dotenv() načte proměnné ze souboru .env.'],
+['Doplň získání API klíče: os.____("GEMINI_API_KEY")','getenv','os.getenv() čte proměnnou prostředí.'],
+['Doplň volání Gemini modelu: client.models.____(model=..., contents=...)','generate_content','generate_content() odešle požadavek a získá odpověď.'],
+['Doplň streamovanou variantu: client.models.____(model=..., contents=...)','generate_content_stream','Streamovací volání vrací části odpovědi.'],
+['Doplň získání historie: chat.____()','get_history','get_history() vrací historii chatu.'],
+['Doplň převod JSON textu: json.____(response.text)','loads','json.loads() převádí JSON text na Python objekt.'],
+['Ve schématu vlastnosti objektu definuje klíč ____:','properties','properties definuje vlastnosti objektu.'],
+['Ve schématu povinné vlastnosti určuje klíč ____:','required','required je seznam povinných vlastností.'],
+['Doplň endpoint pro chat: /v1/____','chat/completions','Endpoint /v1/chat/completions slouží pro chat.'],
+['Doplň základní adresu lokálního serveru: http://127.0.0.1:1234/____','v1','V materiálu base_url končí /v1.'],
+['Doplň přístup k textu odpovědi: response.choices[0].message.____','content','message.content obsahuje text odpovědi.'],
+['Doplň funkci pro výpis modelů: client.models.____()','list','models.list() vypíše dostupné modely.']
+],debug:[
+['Proč je toto rizikové?','client = genai.Client(api_key="AIza...tajny_klic...")','API klíč je přímo ve zdrojovém kódu. Uložit ho do .env a načíst pomocí load_dotenv() a os.getenv().'],
+['Najdi chybu v načtení proměnné:','load_dotenv()\nclient = genai.Client(api_key=os.getenv("API_KEY"))','Pokud se klíč v .env jmenuje GEMINI_API_KEY, musí se shodovat název: os.getenv("GEMINI_API_KEY").'],
+['Co chybí pro průchod streamem?','response = client.models.generate_content_stream(model="...", contents="...")\nprint(response.text)','Stream je iterovatelný po částech. Použij for chunk in response: print(chunk.text, end="").'],
+['Proč druhá otázka nemusí rozumět kontextu?','r1 = client.models.generate_content(model="...", contents="Hlavní město Francie?")\nr2 = client.models.generate_content(model="...", contents="Kolik má obyvatel?")','Samostatná volání si sama nepamatují předchozí interakci. Vytvořit chat pomocí client.chats.create() a posílat chat.send_message().'],
+['Co je špatně na JSON schématu?','{"type":"object", "properties":{"name":{"type":"string"}}}','Pokud má být name povinné, chybí required: ["name"]. Samotné properties povinnost neurčuje.'],
+['Co je špatně?','client = OpenAI(base_url="http://127.0.0.1:1234", api_key="auts_key")','V materiálu je base_url uvedeno s prefixem /v1: http://127.0.0.1:1234/v1.'],
+['Jaká je chyba v endpointu pro seznam modelů?','GET http://127.0.0.1:1234/v1/chat/completions  # chci vypsat modely','Pro seznam modelů použij /v1/models. /v1/chat/completions slouží pro chat.']
+],open:[
+['Popiš obecně, jak vlastní aplikace komunikuje s cloudovým Gemini modelem.','Aplikace použije Gemini API a Google GenAI SDK. Připraví požadavek s modelem a promptem, odešle ho přes API a zpracuje vrácenou odpověď. API klíč autentizuje přístup a má být uložen bezpečně, např. v .env.'],
+['Proč se API klíč nemá vkládat přímo do zdrojového kódu?','Je citlivý a mohl by se dostat do sdíleného/repozitářového kódu. Ukládá se odděleně, např. do .env, a načítá se přes load_dotenv() a os.getenv().'],
+['Vysvětli rozdíl mezi streamingem a běžnou odpovědí.','Běžná odpověď se zobrazí po dokončení generování. Streaming posílá a zobrazuje výstup postupně po částech (chunks), takže uživatel nemusí čekat na celý text.'],
+['Jak zajistit, aby si Gemini pamatoval předchozí zprávy?','Vytvořit chat objekt pomocí client.chats.create() a posílat zprávy přes chat.send_message(). Objekt chatu udržuje historii; lze ji získat pomocí chat.get_history().'],
+['Co je JSON Schema a proč se používá?','Popisuje požadovanou strukturu a datové typy JSON výstupu. Pomáhá zajistit konzistentní strojově zpracovatelný výstup. required určuje povinné vlastnosti.'],
+['Vysvětli rozdíl mezi cloudovým a lokálním LLM.','Cloudový model provozuje poskytovatel a aplikace k němu přistupuje přes web/API; data se zpracovávají mimo vlastní počítač. Lokální model běží na vlastním hardwaru, data zůstávají v lokálním systému, ale výkon omezuje hardware.'],
+['Uveď výhody a omezení lokálního LLM podle cvičení.','Výhody: data zůstávají v lokálním systému a neplatí se za spotřebované tokeny poskytovateli. Omezení: výkon a velikost modelu limituje dostupný hardware.'],
+['Co je RAG a kdy se hodí?','RAG rozšiřuje znalosti modelu pomocí externích dat nebo dokumentů. Hodí se, když má model odpovídat na základě vlastních dokumentů či externího obsahu.'],
+['Vysvětli význam RAM, VRAM, GGUF a kvantizace.','RAM je systémová paměť, VRAM paměť grafické karty. GGUF je formát souborů lokálních modelů používaný v LM Studiu. Kvantizace snižuje přesnost reprezentace vah, čímž snižuje paměťové nároky, ale ovlivňuje vlastnosti modelu.'],
+['Který typ modelu zvolíš pro danou úlohu?','Obrázky/objekty → VLM. Generování/kontrola kódu → coder model. Plnění instrukcí a sumarizace → Instruct. Vícekroková logika/matematika → reasoning model. Přesná extrakce → strukturovaný výstup/JSON Schema.'],
+['Vyjmenuj tři důležité endpointy LM Studia a jejich účel.','/v1/chat/completions = chat; /v1/models = seznam dostupných modelů; /v1/embeddings = převod textu na embedding. Poznámka: vektorové databáze nejsou součástí testu.'],
+['Co znamenají role system, user, assistant a developer?','system = systémové instrukce; user = zpráva uživatele; assistant = odpověď modelu; developer = instrukce vývojáře aplikace.']
+]}
+};
+let exam=1, mode='cards', category='all', list=[], idx=0, quizAnswered=false, fillAnswered=false, debugAnswered=false, openRevealed=false;let mastered=new Set();
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function items(){let d=data[exam][mode]||[];return category==='all'?d:d.filter(x=>x[0]===category)}
+function rebuild(){list=items();idx=0;render()}
+function render(){let d=data[exam];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',+b.dataset.exam===exam));document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));['cards','quiz','fill','debug','open'].forEach(m=>$(m).classList.toggle('hidden',m!==mode));let cats=[...new Set(d.cards.map(x=>x[0]))];$('category').innerHTML='<option value="all">Všechna témata</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('category').value=category;let total=d.cards.length;let done=[...mastered].filter(k=>k.startsWith(exam+'|')).length;$('count').textContent=(mode==='cards'?list.length:items().length)+' položek v tomto režimu · '+total+' kartiček celkem';$('known').textContent='Zapamatováno: '+done;$('progressText').textContent='Postup: '+Math.round(done/total*100)+' %';$('progressBar').style.width=(done/total*100)+'%';if(!list.length){$('front').textContent='Pro toto téma tu nejsou otázky.';return}if(mode==='cards')renderCard();if(mode==='quiz')renderQuiz();if(mode==='fill')renderFill();if(mode==='debug')renderDebug();if(mode==='open')renderOpen()}
+function renderCard(){let c=list[idx];$('cardMeta').textContent=`Kartička ${idx+1}/${list.length} · ${c[0]}`;$('front').textContent=c[1];$('back').textContent=c[2];$('flash').classList.remove('flipped');$('reveal').textContent='Otočit kartičku';$('remember').textContent=mastered.has(exam+'|'+c[1])?'✓ Umím – označeno':'✓ Umím'}
+function renderQuiz(){let q=list[idx];quizAnswered=false;$('quizMeta').textContent=`Otázka ${idx+1}/${list.length} · ${q[4]||''}`;$('quizQ').textContent=q[0];$('quizFeedback').textContent='';$('quizOptions').innerHTML=q[1].map((o,i)=>`<button class="option" data-i="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('');$('quizOptions').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(quizAnswered)return;quizAnswered=true;let i=+b.dataset.i;$('quizOptions').querySelectorAll('button').forEach((x,j)=>{if(j===q[2])x.classList.add('correct');else if(j===i)x.classList.add('wrong')});$('quizFeedback').textContent=(i===q[2]?'Správně! ':'Nesprávně. ')+q[3];$('quizFeedback').style.color=i===q[2]?'var(--good)':'var(--bad)'})}
+function renderFill(){let q=list[idx];fillAnswered=false;$('fillMeta').textContent=`Doplňování ${idx+1}/${list.length}`;$('fillQ').textContent=q[0];$('fillCode').textContent=q[0];$('fillInput').value='';$('fillFeedback').textContent=''}
+function renderDebug(){let q=list[idx];debugAnswered=false;$('debugMeta').textContent=`Hledání chyby ${idx+1}/${list.length}`;$('debugQ').textContent=q[0];$('debugCode').textContent=q[1];$('debugInput').value='';$('debugFeedback').textContent=''}
+function renderOpen(){let q=list[idx];openRevealed=false;$('openMeta').textContent=`Otevřená otázka ${idx+1}/${list.length}`;$('openQ').textContent=q[0];$('openInput').value='';$('openAnswer').textContent='Vzorová odpověď: '+q[1];$('openAnswer').style.display='none'}
+function next(){if(idx<list.length-1)idx++;else idx=0;render()}function prev(){idx=idx>0?idx-1:list.length-1;render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{exam=+b.dataset.exam;category='all';rebuild()});document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;rebuild()});$('category').onchange=e=>{category=e.target.value;rebuild()};$('shuffle').onclick=()=>{list.sort(()=>Math.random()-.5);idx=0;render()};$('reset').onclick=()=>{mastered=new Set();render()};function flipCard(){let flipped=$('flash').classList.toggle('flipped');$('reveal').textContent=flipped?'Vrátit na pojem':'Otočit kartičku';$('flash').setAttribute('aria-label',flipped?'Odpověď. Kliknutím se vrátíte na pojem.':'Pojem. Kliknutím otočíte na odpověď.')}$('flash').onclick=flipCard;$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flipCard()}};$('reveal').onclick=flipCard;$('next').onclick=next;$('prev').onclick=prev;$('remember').onclick=()=>{let c=list[idx],k=exam+'|'+c[1];mastered.add(k);render()};$('quizNext').onclick=next;$('fillNext').onclick=next;$('debugNext').onclick=next;$('openNext').onclick=next;
+$('fillCheck').onclick=()=>{let q=list[idx],v=$('fillInput').value.trim().toLowerCase(),a=q[1].toLowerCase();let ok=v===a||v.replace(/\s/g,'')===a.replace(/\s/g,'');$('fillFeedback').textContent=(ok?'Správně! ':'Správná odpověď: '+q[1]+'. ')+q[2];$('fillFeedback').style.color=ok?'var(--good)':'var(--bad)'};
+$('debugCheck').onclick=()=>{let q=list[idx];$('debugFeedback').textContent='Vzorové vysvětlení: '+q[2];$('debugFeedback').style.color='var(--blue)'};
+$('openShow').onclick=()=>{$('openAnswer').style.display='block'};
+rebuild();
+</script></body></html>
